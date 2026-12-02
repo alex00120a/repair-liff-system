@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบแจ้งซ่อม</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:18px;color:#1e293b}
+.container{max-width:520px;margin:auto;background:white;padding:22px;border-radius:16px;box-shadow:0 3px 15px #ddd}
+h2{text-align:center;color:#087b53;margin-top:5px}
+p.sub{text-align:center;color:#64748b}
+label{display:block;font-weight:bold;margin:15px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:white}
+textarea{min-height:100px}
+button{width:100%;padding:14px;background:#078653;color:white;border:0;border-radius:9px;font-size:17px;font-weight:bold;margin-top:20px}
+button:disabled{background:#94a3b8}
+.note{background:#ecfdf5;padding:12px;border-radius:8px;color:#166534;font-size:14px}
+#result{display:none;background:#ecfdf5;padding:15px;border-radius:10px;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🔧 ระบบแจ้งซ่อม</h2>
+<p class="sub">Maintenance Request System</p>
+
+<div class="note">กรุณากรอกข้อมูลให้ครบถ้วน เพื่อให้ผู้ดูแลมอบหมายงานซ่อมได้ถูกต้อง</div>
+
+<form id="repairForm">
+<label>ชื่อผู้แจ้ง *</label>
+<input id="name" required placeholder="กรอกชื่อ-นามสกุล">
+
+<label>แผนก *</label>
+<input id="department" required placeholder="ระบุแผนก">
+
+<label>เบอร์ติดต่อ</label>
+<input id="phone" type="tel" placeholder="เบอร์โทรศัพท์">
+
+<label>ประเภทงานซ่อม *</label>
+<select id="type" required>
+<option value="">-- เลือกประเภทงาน --</option>
+<option>ไฟฟ้า</option>
+<option>เครื่องปรับอากาศ</option>
+<option>ประปา</option>
+<option>อาคารสถานที่</option>
+<option>คอมพิวเตอร์และ IT</option>
+<option>เครื่องจักรและอุปกรณ์</option>
+<option>อื่น ๆ</option>
+</select>
+
+<label>สถานที่แจ้งซ่อม *</label>
+<input id="location" required placeholder="อาคาร ชั้น ห้อง">
+
+<label>รายละเอียดอาการเสีย *</label>
+<textarea id="detail" required placeholder="อธิบายปัญหาที่พบ"></textarea>
+
+<label>แนบรูปภาพประกอบ</label>
+<input id="photo" type="file" accept="image/*" multiple>
+
+<button type="submit">ส่งใบแจ้งซ่อม</button>
+</form>
+
+<div id="result">
+<h3>✅ บันทึกข้อมูลตัวอย่างเรียบร้อย</h3>
+<p id="ticket"></p>
+</div>
+</div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+const LIFF_ID = "ใส่_LIFF_ID_ภายหลัง";
+
+async function startLiff(){
+  if(LIFF_ID === "ใส่_LIFF_ID_ภายหลัง") return;
+  try{
+    await liff.init({liffId:LIFF_ID});
+    if(liff.isLoggedIn()){
+      const profile=await liff.getProfile();
+      if(profile.displayName){
+        document.getElementById("name").value=profile.displayName;
+      }
+    }
+  }catch(e){
+    console.log("LIFF ยังไม่ได้ตั้งค่า",e);
+  }
+}
+startLiff();
+
+document.getElementById("repairForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const id="RP"+Date.now().toString().slice(-8);
+
+  const data={
+    id,
+    name:document.getElementById("name").value,
+    department:document.getElementById("department").value,
+    phone:document.getElementById("phone").value,
+    type:document.getElementById("type").value,
+    location:document.getElementById("location").value,
+    detail:document.getElementById("detail").value,
+    date:new Date().toLocaleString("th-TH"),
+    status:"รอผู้ดูแลมอบหมายงาน"
+  };
+
+  localStorage.setItem("repair-"+id,JSON.stringify(data));
+
+  document.getElementById("ticket").textContent=
+    "เลขที่ใบแจ้งซ่อม: "+id+
+    " | สถานะ: "+data.status;
+
+  document.getElementById("result").style.display="block";
+  this.reset();
+  window.scrollTo(0,document.body.scrollHeight);
+});
+</script>
+</body>
+</html>
